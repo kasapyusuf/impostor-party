@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#D61C1C">
+    <meta name="description" content="Kimseye Güvenme - Kasabın Imposter Oyunu">
+    <title>🔪 Kasabın Imposter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="icon" href="logo-192.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+</head>
+
+<body>
+
+    <div class="app-container">
+        <header>
+            <div class="audio-controls">
+                <button id="sfx-toggle" class="audio-btn" aria-label="Ses Efektleri Kontrolü" title="Ses Efektleri">
+                    <svg id="sfx-on-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    </svg>
+                    <svg id="sfx-off-icon" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <line x1="23" y1="9" x2="17" y2="15"></line>
+                        <line x1="17" y1="9" x2="23" y2="15"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="logo-area">
+                <img src="logo.png" alt="Kasabın Imposterı Logo" class="logo-img">
+                <h1>KASABIN <span class="highlight">IMPOSTER</span></h1>
+                <p class="subtitle">🔪 Kimseye Güvenme 🔪</p>
+            </div>
+        </header>
+
+        <main>
+            <!-- Setup Section -->
+            <section id="setup-area" class="card player-section">
+                <h2>Oyuncular <span id="player-count" aria-live="polite">(0)</span></h2>
+                <div class="input-group">
+                    <input type="text" id="player-name" aria-label="Oyuncu adı" aria-describedby="player-limit-msg" autocomplete="off" placeholder="Oyuncu Adı..." maxlength="15">
+                    <button id="add-player-btn" class="icon-btn" aria-label="Oyuncu Ekle">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div id="player-list" class="player-list">
+                    <!-- Players will be added here dynamically -->
+                    <div class="empty-state">Henüz oyuncu eklenmedi.</div>
+                </div>
+                <div class="validation-msg" id="player-limit-msg" role="status">En az 3, en fazla 15 oyuncu gerekli.</div>
+            </section>
+
+            <!-- Game Settings Section (Part of Setup) -->
+            <section id="settings-area" class="card settings-section">
+                <h2>Ayarlar</h2>
+
+                <div class="setting-item">
+                    <label>Imposter Sayısı</label>
+                    <div class="segmented-control" id="imposter-select" role="group" aria-label="Imposter sayısı">
+                        <button class="segment" data-value="1" title="1 Imposter">1</button>
+                        <button class="segment" data-value="2" title="2 Imposter" disabled>2</button>
+                        <button class="segment" data-value="3" title="3 Imposter" disabled>3</button>
+                    </div>
+                    <small id="imposter-rule-text" class="setting-info">3–4 oyuncu için 1 Imposter.</small>
+                </div>
+
+                <div class="setting-item">
+                    <div class="toggle-label">
+                        <span>Herkes Biliyor</span>
+                        <small>Troll Modu · Her tur %1 olasılık</small>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="mode-everyone-knows" aria-label="Herkes biliyor">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item">
+                    <div class="toggle-label">
+                        <span>Kimse Bilmiyor</span>
+                        <small>Kaos Modu · Her tur %1 olasılık</small>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="mode-no-one-knows" aria-label="Kimse bilmiyor">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item">
+                    <div class="toggle-label">
+                        <span>İpucu Modu</span>
+                        <small>Imposter'a ipucu ver</small>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="mode-hint" aria-label="İpucu modu">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item">
+                    <div class="toggle-label">
+                        <span>Ceza Çarkı</span>
+                        <small>Kaybedenlere ceza ver</small>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="punishment-toggle" aria-label="Ceza çarkı">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <div id="punishment-edit-container" class="setting-item special-settings">
+                    <button id="edit-punishments-btn" class="outline-btn">✏️ Cezaları Düzenle</button>
+
+                    <div id="custom-punishments-inline" class="inline-settings-panel hidden">
+                        <p>Cezaları virgül (,) ile ayırarak yazın.</p>
+                        <textarea id="custom-punishments-input" aria-label="Özel cezalar" class="inline-textarea"
+                            placeholder="Örnek: Şınav Çek, Şarkı Söyle..."></textarea>
+                        <div class="inline-buttons">
+                            <button id="save-punishments-btn" class="primary-btn small-btn">Kaydet</button>
+                            <button id="cancel-punishments-btn" class="secondary-btn small-btn">Gizle</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="setting-item special-settings" style="border-top: none; margin-top: 0; padding-top: 0;">
+                    <button id="open-custom-words-btn" class="outline-btn">✏️ Kendi Kelimelerini Ekle</button>
+
+                    <div id="custom-words-inline" class="inline-settings-panel hidden">
+                        <p>Kelimeleri virgül (,) ile ayırarak yazın.</p>
+                        <textarea id="custom-words-input" aria-label="Özel kelimeler" class="inline-textarea"
+                            placeholder="Örnek: Araba, Uçak, Gemi..."></textarea>
+                        <div class="inline-buttons">
+                            <button id="save-custom-words-btn" class="primary-btn small-btn">Kaydet</button>
+                            <button id="cancel-custom-words-btn" class="secondary-btn small-btn">Gizle</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Game Active Area (Hidden by default) -->
+            <section id="game-area" class="card game-card hidden">
+                <button id="back-to-menu-btn" class="back-btn" title="Ana Menüye Dön">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    Geri
+                </button>
+
+                <div class="turn-indicator">
+                    <span class="label">Sıra:</span>
+                    <h2 id="current-player-name">Oyuncu Adı</h2>
+                </div>
+
+                <div class="role-card-container" id="role-card" role="button" tabindex="0" aria-expanded="false">
+                    <div class="role-card-inner">
+                        <div class="role-card-front">
+                            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.5">
+                                <path
+                                    d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0">
+                                </path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            <p>Görmek İçin Tıkla</p>
+                        </div>
+                        <div class="role-card-back">
+                            <h3 id="secret-word"></h3>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="next-player-btn" class="primary-btn hidden">SIRADAKİ OYUNCUYA GEÇ</button>
+            </section>
+
+            <!-- Discussion Area (Hidden by default) -->
+            <section id="discussion-area" class="card discussion-card hidden">
+                <h2>Tartışma Başladı!</h2>
+                <div class="discussion-content">
+                    <p>Konuşmaya ilk başlayan:</p>
+                    <h1 id="start-speaker" tabindex="-1" class="highlight">Oyuncu Adı</h1>
+
+                    <div class="reveal-area">
+                        <button id="reveal-imposter-btn" class="reveal-btn" disabled>
+                            <span class="timer-icon">⏱️</span> Imposteri Gör (<span id="reveal-timer">10</span>)
+                        </button>
+                        <div id="imposter-result" class="imposter-result hidden">
+                            <h3>IMPOSTER:</h3>
+                            <div id="imposter-names-display" tabindex="-1"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="discussion-buttons">
+                    <button id="open-punishment-btn" class="action-btn">🎡 CEZA ÇARKI</button>
+                    <button id="new-game-btn" class="primary-btn">YENİ OYUN</button>
+                    <button id="restart-game-btn" class="secondary-btn">ANA MENÜYE DÖN</button>
+                </div>
+
+                <div id="punishment-inline-panel" class="inline-settings-panel hidden" style="margin-top: 1rem;">
+                    <h2 style="justify-content: center; color: var(--primary-red); margin-bottom: 1rem;">🎡 Ceza Çarkı
+                    </h2>
+
+                    <div class="punishment-scope-control">
+                        <span class="scope-label">Cezayı Kim Çekecek?</span>
+                        <div class="scope-toggles">
+                            <button id="scope-single" class="scope-btn active">Tek Kişi</button>
+                            <button id="scope-group" class="scope-btn">Herkes</button>
+                        </div>
+                    </div>
+
+                    <div class="wheel-area">
+                        <div id="punishment-display" role="status" class="punishment-display">?</div>
+                    </div>
+                    <div class="inline-buttons" style="justify-content: center; gap: 1rem;">
+                        <button id="spin-wheel-btn" class="primary-btn small-btn"
+                            style="width: auto; padding: 8px 32px;">Çevir</button>
+                        <button id="close-punishment-btn" class="secondary-btn small-btn"
+                            style="width: auto;">Gizle</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <button id="start-game-btn" class="primary-btn" disabled>OYUNU BAŞLAT</button>
+        </footer>
+    </div>
+
+    <!-- Custom Confirmation Modal -->
+    <dialog id="confirmation-modal" class="modal-overlay" aria-labelledby="confirmation-title">
+        <div class="modal">
+            <h2 id="confirmation-title">Tur sonlandırılsın mı?</h2>
+            <p style="text-align: center; color: var(--text-secondary);">Bu turun rolleri silinecek. Oyuncu listesi ve ayarlar korunacak.
+            </p>
+            <div class="modal-buttons">
+                <button id="confirm-yes-btn" class="primary-btn small-btn" style="background: var(--primary-red);">Evet,
+                    Bitir</button>
+                <button id="confirm-no-btn" autofocus class="secondary-btn small-btn">Hayır, Devam Et</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Splash Screen -->
+    <div aria-hidden="true" id="splash-screen" class="splash-screen">
+        <div class="splash-content">
+            <img src="logo.png" alt="Logo" class="splash-logo">
+            <h1 class="splash-title">KASABIN <span class="highlight">IMPOSTER</span></h1>
+            <div class="splash-loader">
+                <div class="loader-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Blood Drops Animation -->
+    <div class="blood-drops" id="blood-drops"></div>
+
+    <script src="audio.js"></script>
+    <script src="utils.js"></script>
+    <script src="rules.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(reg => console.log('Service Worker registered:', reg.scope))
+                    .catch(err => console.log('Service Worker registration failed:', err));
+            });
+        }
+
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // Do not rely on remote fonts loading before enabling game controls.
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                splash.classList.add('fade-out');
+                setTimeout(() => {
+                    splash.style.display = 'none';
+                    initializeApp();
+                }, reduceMotion ? 0 : 350);
+            }, reduceMotion ? 0 : 240);
+        });
+
+        function initializeApp() {
+            // Audio system başlat
+            audioManager.init();
+
+            // Kan damlası animasyonları oluştur
+            if (!reduceMotion) createBloodDrops();
+
+            // Ses kontrol butonları
+            setupAudioControls();
+
+            // Haptic feedback setup
+            setupHapticFeedback();
+
+            // Swipe gestures
+            setupSwipeGestures();
+        }
+
+        function createBloodDrops() {
+            const container = document.getElementById('blood-drops');
+            const dropCount = 15;
+
+            for (let i = 0; i < dropCount; i++) {
+                const drop = document.createElement('div');
+                drop.className = 'blood-drop';
+                drop.style.left = Math.random() * 100 + '%';
+                drop.style.animationDelay = Math.random() * 10 + 's';
+                drop.style.animationDuration = (10 + Math.random() * 10) + 's';
+                container.appendChild(drop);
+            }
+        }
+
+        function setupAudioControls() {
+            const sfxToggle = document.getElementById('sfx-toggle');
+            const sfxOnIcon = document.getElementById('sfx-on-icon');
+            const sfxOffIcon = document.getElementById('sfx-off-icon');
+
+            sfxToggle.setAttribute('aria-pressed', String(audioManager.sfxEnabled));
+            if (!audioManager.audioContext) sfxToggle.disabled = true;
+            // İlk durumu ayarla
+            if (!audioManager.sfxEnabled) {
+                sfxOnIcon.classList.add('hidden');
+                sfxOffIcon.classList.remove('hidden');
+            }
+
+            sfxToggle.addEventListener('click', () => {
+                const enabled = audioManager.toggleSFX();
+                sfxOnIcon.classList.toggle('hidden', !enabled);
+                sfxOffIcon.classList.toggle('hidden', enabled);
+                sfxToggle.setAttribute('aria-pressed', String(enabled));
+            });
+        }
+
+        function setupHapticFeedback() {
+            // Tüm butonlara haptic feedback ve ses efekti ekle
+            document.addEventListener('click', (e) => {
+                if (audioManager.audioContext?.state === 'suspended') {
+                    audioManager.audioContext.resume().catch(() => {});
+                }
+                if (e.target.closest('button')) {
+                    // Haptic feedback (titreşim)
+                    if ('vibrate' in navigator) {
+                        navigator.vibrate(10); // 10ms titreşim
+                    }
+
+                    // Click sound effect
+                    if (window.audioManager && audioManager.sfxEnabled) {
+                        audioManager.playClick();
+                    }
+                }
+            });
+        }
+
+        // Restrict the shortcut to deliberate horizontal swipes on the active card.
+        function setupSwipeGestures() {
+            const card = document.getElementById('role-card');
+            let start;
+            card.addEventListener('touchstart', event => {
+                start = event.touches.length === 1 && card.classList.contains('revealed')
+                    ? event.touches[0] : null;
+            }, { passive: true });
+            card.addEventListener('touchcancel', () => { start = null; });
+            card.addEventListener('touchend', event => {
+                if (!start) return;
+                const end = event.changedTouches[0];
+                const dx = start.clientX - end.clientX;
+                const dy = start.clientY - end.clientY;
+                start = null;
+                if (dx > 60 && dx > Math.abs(dy) * 2) {
+                    document.getElementById('next-player-btn').click();
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

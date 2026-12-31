@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <!-- Arka plan -->
+  <rect width="600" height="600" rx="80" fill="#DC2626"/>
+
+  <!-- KASABIN -->
+  <text
+    x="300"
+    y="225"
+    text-anchor="middle"
+    font-family="Arial Black, Impact, sans-serif"
+    font-size="140"
+    fill="#FFFFFF"
+    textLength="500"
+    lengthAdjust="spacingAndGlyphs"
+  >
+    KASABIN
+  </text>
+
+  <!-- İMPOSTERİ (aşağı alındı) -->
+  <text
+    x="300"
+    y="350"
+    text-anchor="middle"
+    font-family="Arial Black, Impact, sans-serif"
+    font-size="115"
+    fill="#FFFFFF"
+    textLength="500"
+    lengthAdjust="spacingAndGlyphs"
+  >
+    İMPOSTERİ
+  </text>
+
+  <!-- Kafa Tasının Arka (zeminden çıkan) kısmı -->
+  <path
+    d="
+      M180 470
+      C180 420 420 420 420 470
+      L420 540
+      C420 560 180 560 180 540
+      Z
+    "
+    fill="#F2F2F2"
+  />
+
+  <!-- Kafa Tasının Üst Kısmı -->
+  <ellipse cx="300" cy="460" rx="120" ry="90" fill="#FFFFFF"/>
+
+  <!-- Göz boşlukları -->
+  <ellipse cx="260" cy="460" rx="22" ry="30" fill="#CFCFCF"/>
+  <ellipse cx="340" cy="460" rx="22" ry="30" fill="#CFCFCF"/>
+
+  <!-- Burun -->
+  <path d="M300 480 L285 505 L315 505 Z" fill="#CFCFCF"/>
+
+  <!-- Dişler -->
+  <rect x="255" y="520" width="90" height="25" rx="6" fill="#E6E6E6"/>
+  <line x1="300" y1="520" x2="300" y2="545" stroke="#C0C0C0" stroke-width="3"/>
+  <line x1="280" y1="520" x2="280" y2="545" stroke="#C0C0C0" stroke-width="2"/>
+  <line x1="320" y1="520" x2="320" y2="545" stroke="#C0C0C0" stroke-width="2"/>
+</svg>
