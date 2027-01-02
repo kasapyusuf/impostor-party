@@ -11,7 +11,7 @@
     --text-muted: #888888;
     --border-color: rgba(227, 59, 59, 0.2);
     --border-dim: rgba(255, 255, 255, 0.05);
-    --font-family: 'Outfit', sans-serif;
+    --font-family: 'Outfit', system-ui, sans-serif;
     --danger: #E33B3B;
     --primary: #E33B3B;
     --border: rgba(227, 59, 59, 0.15);

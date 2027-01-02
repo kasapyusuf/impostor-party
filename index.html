@@ -3,6 +3,9 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -10,9 +13,6 @@
     <meta name="theme-color" content="#D61C1C">
     <meta name="description" content="Kimseye Güvenme - Kasabın Imposter Oyunu">
     <title>🔪 Kasabın Imposter</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -51,7 +51,7 @@
             <section id="setup-area" class="card player-section">
                 <h2>Oyuncular <span id="player-count" aria-live="polite">(0)</span></h2>
                 <div class="input-group">
-                    <input type="text" id="player-name" aria-label="Oyuncu adı" aria-describedby="player-limit-msg" autocomplete="off" placeholder="Oyuncu Adı..." maxlength="15">
+                    <input type="text" id="player-name" aria-label="Oyuncu adı" aria-describedby="player-limit-msg" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Oyuncu Adı..." maxlength="15">
                     <button id="add-player-btn" class="icon-btn" aria-label="Oyuncu Ekle">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2">
@@ -130,7 +130,7 @@
 
                     <div id="custom-punishments-inline" class="inline-settings-panel hidden">
                         <p>Cezaları virgül (,) ile ayırarak yazın.</p>
-                        <textarea id="custom-punishments-input" aria-label="Özel cezalar" class="inline-textarea"
+                        <textarea autocomplete="off" autocorrect="off" spellcheck="false" id="custom-punishments-input" aria-label="Özel cezalar" class="inline-textarea"
                             placeholder="Örnek: Şınav Çek, Şarkı Söyle..."></textarea>
                         <div class="inline-buttons">
                             <button id="save-punishments-btn" class="primary-btn small-btn">Kaydet</button>
@@ -144,7 +144,7 @@
 
                     <div id="custom-words-inline" class="inline-settings-panel hidden">
                         <p>Kelimeleri virgül (,) ile ayırarak yazın.</p>
-                        <textarea id="custom-words-input" aria-label="Özel kelimeler" class="inline-textarea"
+                        <textarea autocomplete="off" autocorrect="off" spellcheck="false" id="custom-words-input" aria-label="Özel kelimeler" class="inline-textarea"
                             placeholder="Örnek: Araba, Uçak, Gemi..."></textarea>
                         <div class="inline-buttons">
                             <button id="save-custom-words-btn" class="primary-btn small-btn">Kaydet</button>
@@ -275,122 +275,7 @@
     <script src="utils.js"></script>
     <script src="rules.js"></script>
     <script src="script.js"></script>
-    <script>
-        // Service Worker Registration
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./service-worker.js')
-                    .then(reg => console.log('Service Worker registered:', reg.scope))
-                    .catch(err => console.log('Service Worker registration failed:', err));
-            });
-        }
-
-        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        // Do not rely on remote fonts loading before enabling game controls.
-        document.addEventListener('DOMContentLoaded', () => {
-            setTimeout(() => {
-                const splash = document.getElementById('splash-screen');
-                splash.classList.add('fade-out');
-                setTimeout(() => {
-                    splash.style.display = 'none';
-                    initializeApp();
-                }, reduceMotion ? 0 : 350);
-            }, reduceMotion ? 0 : 240);
-        });
-
-        function initializeApp() {
-            // Audio system başlat
-            audioManager.init();
-
-            // Kan damlası animasyonları oluştur
-            if (!reduceMotion) createBloodDrops();
-
-            // Ses kontrol butonları
-            setupAudioControls();
-
-            // Haptic feedback setup
-            setupHapticFeedback();
-
-            // Swipe gestures
-            setupSwipeGestures();
-        }
-
-        function createBloodDrops() {
-            const container = document.getElementById('blood-drops');
-            const dropCount = 15;
-
-            for (let i = 0; i < dropCount; i++) {
-                const drop = document.createElement('div');
-                drop.className = 'blood-drop';
-                drop.style.left = Math.random() * 100 + '%';
-                drop.style.animationDelay = Math.random() * 10 + 's';
-                drop.style.animationDuration = (10 + Math.random() * 10) + 's';
-                container.appendChild(drop);
-            }
-        }
-
-        function setupAudioControls() {
-            const sfxToggle = document.getElementById('sfx-toggle');
-            const sfxOnIcon = document.getElementById('sfx-on-icon');
-            const sfxOffIcon = document.getElementById('sfx-off-icon');
-
-            sfxToggle.setAttribute('aria-pressed', String(audioManager.sfxEnabled));
-            if (!audioManager.audioContext) sfxToggle.disabled = true;
-            // İlk durumu ayarla
-            if (!audioManager.sfxEnabled) {
-                sfxOnIcon.classList.add('hidden');
-                sfxOffIcon.classList.remove('hidden');
-            }
-
-            sfxToggle.addEventListener('click', () => {
-                const enabled = audioManager.toggleSFX();
-                sfxOnIcon.classList.toggle('hidden', !enabled);
-                sfxOffIcon.classList.toggle('hidden', enabled);
-                sfxToggle.setAttribute('aria-pressed', String(enabled));
-            });
-        }
-
-        function setupHapticFeedback() {
-            // Tüm butonlara haptic feedback ve ses efekti ekle
-            document.addEventListener('click', (e) => {
-                if (audioManager.audioContext?.state === 'suspended') {
-                    audioManager.audioContext.resume().catch(() => {});
-                }
-                if (e.target.closest('button')) {
-                    // Haptic feedback (titreşim)
-                    if ('vibrate' in navigator) {
-                        navigator.vibrate(10); // 10ms titreşim
-                    }
-
-                    // Click sound effect
-                    if (window.audioManager && audioManager.sfxEnabled) {
-                        audioManager.playClick();
-                    }
-                }
-            });
-        }
-
-        // Restrict the shortcut to deliberate horizontal swipes on the active card.
-        function setupSwipeGestures() {
-            const card = document.getElementById('role-card');
-            let start;
-            card.addEventListener('touchstart', event => {
-                start = event.touches.length === 1 && card.classList.contains('revealed')
-                    ? event.touches[0] : null;
-            }, { passive: true });
-            card.addEventListener('touchcancel', () => { start = null; });
-            card.addEventListener('touchend', event => {
-                if (!start) return;
-                const end = event.changedTouches[0];
-                const dx = start.clientX - end.clientX;
-                const dy = start.clientY - end.clientY;
-                start = null;
-                if (dx > 60 && dx > Math.abs(dy) * 2) {
-                    document.getElementById('next-player-btn').click();
-                }
-            });
-        }
-    </script>
+    <script src="startup.js"></script>
 </body>
 
 </html>

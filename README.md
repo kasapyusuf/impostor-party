@@ -25,11 +25,13 @@ Tarayıcıda [oyunu açın](http://127.0.0.1:8000/).
 
 ## Gizlilik ve sınırlar
 
-Oyuncu adları ve roller sayfa yenilendiğinde silinir. Tarayıcı özel listeleri, çark tercihini ve ses ayarını `localStorage` içinde tutar. Paylaşılan cihazda listeleri temizlemek için içeriklerini silip kaydedin. Sekme arka plana geçtiğinde açık kart gizlenir. Oyun sunucusu veya çevrimiçi oda yoktur. Yazı tipi Google Fonts üzerinden yüklenir.
+Oyuncu adları ve roller sayfa yenilendiğinde silinir. Tarayıcı özel listeleri, çark tercihini ve ses ayarını `localStorage` içinde tutar. Paylaşılan cihazda listeleri temizlemek için içeriklerini silip kaydedin. Sekme arka plana geçtiğinde açık kart gizlenir. Oyun sunucusu veya çevrimiçi oda yoktur. Yazı tipleri için harici bir sunucuya bağlanılmaz.
 
 ## Testler
 
 Oyuncu adlarını, rol dağıtımını, kart devrini ve bozuk kayıtları Node.js 18 veya üzeriyle sınamak için `node --test tests/rules.test.js` komutunu çalıştırın.
+
+**Çevrimdışı kontroller.** Kaynakları denetlemek için Python 3.9+ ve Node.js 20+ ile `python3 tests/check_assets.py` çalıştırın. Playwright, Chromium ve WebKit kuruluysa `node tests/privacy.cjs` ile telefon boyutunda ekranlarda gizlilik ve oyuncu geçişlerini de sınayabilirsiniz.
 
 ## English
 
@@ -44,6 +46,8 @@ Run the Python 3 command above from the project folder and [open the game](http:
 
 Hints are available for built-in words. Custom words supplement the built-in list. Add comma-separated words or tasks for the optional challenge wheel.
 
-**Privacy and limits.** Reloading clears names and roles. Custom lists, the wheel preference and sound settings persist in `localStorage`. On a shared device, empty and save each list to clear it. Switching tabs hides a revealed card. The game runs on one device. The page requests its typeface from Google Fonts.
+**Privacy and limits.** Reloading clears names and roles. Custom lists, the wheel preference and sound settings persist in `localStorage`. On a shared device, empty and save each list to clear it. Switching tabs hides a revealed card. The game runs on one device. All fonts come from the device.
 
 Run `node --test tests/rules.test.js` with Node.js 18 or later to check names, role assignments, handoffs and damaged settings.
+
+**Offline checks.** Run `python3 tests/check_assets.py` with Python 3.9+ and Node.js 20+. If Playwright, Chromium and WebKit are installed, `node tests/privacy.cjs` also checks turn privacy and handoffs at a phone-sized viewport.

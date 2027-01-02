@@ -5,7 +5,7 @@ const ImpostorRules = (() => {
 
     function playerName(raw, players) {
         const name = raw.normalize('NFC').replace(/\s+/gu, ' ').trim();
-        if (!name || !/[^\p{C}\p{Z}]/u.test(name)) return { error: 'Bir oyuncu adı girin.' };
+        if (!name || /[\p{Cc}\p{Bidi_Control}\u200B\u2060]/u.test(name) || !/[^\p{C}\p{Z}]/u.test(name)) return { error: 'Bir oyuncu adı girin.' };
         if (name.length > 15) return { error: 'En fazla 15 karakter kullanın.' };
         if (players.length >= maxPlayers) return { error: 'En fazla 15 kişi oynayabilir.' };
         const key = value => value.toLocaleLowerCase('tr-TR').replace(/\p{Cf}/gu, '');

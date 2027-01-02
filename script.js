@@ -94,13 +94,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 el.innerHTML = `
                     <div class="player-controls-left">
-                        <button class="control-btn reorder" onclick="movePlayer(${index}, -1)"
+                        <button class="control-btn reorder"
                                 style="visibility: ${showUp ? 'visible' : 'hidden'}" title="Yukarı Taşı">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <polyline points="18 15 12 9 6 15"></polyline>
                             </svg>
                         </button>
-                        <button class="control-btn reorder" onclick="movePlayer(${index}, 1)"
+                        <button class="control-btn reorder"
                                 style="visibility: ${showDown ? 'visible' : 'hidden'}" title="Aşağı Taşı">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <polyline points="6 9 12 15 18 9"></polyline>
@@ -108,7 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </button>
                     </div>
                     <span class="player-name"></span>
-                    <button class="control-btn delete" onclick="removePlayer(${index})" title="Sil">
+                    <button class="control-btn delete" title="Sil">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <line x1="18" y1="6" x2="6" y2="18"></line>
                             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -116,6 +116,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     </button>
                 `;
                 el.querySelector('.player-name').textContent = `${index + 1}. ${player}`;
+                const [up, down] = el.querySelectorAll('.reorder');
+                up.addEventListener('click', () => movePlayer(index, -1));
+                down.addEventListener('click', () => movePlayer(index, 1));
+                el.querySelector('.delete').addEventListener('click', () => removePlayer(index));
                 el.querySelectorAll('button').forEach(button => {
                     button.setAttribute('aria-label', player + ' · ' + button.title);
                 });
@@ -234,14 +238,14 @@ document.addEventListener('DOMContentLoaded', () => {
         nextPlayer.classList.add('hidden');
     }
 
-    function prepareCard() {
+    function prepareCard(focus = true) {
         const player = gameRoles[currentPlayerIndex];
         playerLabel.textContent = `${player.name} · ${currentPlayerIndex + 1}/${gameRoles.length}`;
         roleCard.setAttribute('aria-label', `${player.name}, kartını görmek için etkinleştir`);
         roleCard.removeAttribute('aria-disabled');
         nextPlayer.textContent = currentPlayerIndex === gameRoles.length - 1
             ? 'TARTIŞMAYA GEÇ' : 'SIRADAKİ OYUNCUYA GEÇ';
-        if (!confirmModal.open && !document.hidden) roleCard.focus();
+        if (focus && !confirmModal.open && !document.hidden) roleCard.focus();
     }
 
     function transition(action) {
@@ -430,14 +434,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (resultArea) resultArea.classList.add('hidden');
     }
 
-    // --- Global Helpers for HTML access ---
-    window.removePlayer = function (index) {
+    function removePlayer(index) {
         players.splice(index, 1);
         updateUI();
         playerNameInput.focus();
-    };
+    }
 
-    window.movePlayer = function (index, direction) {
+    function movePlayer(index, direction) {
         if (direction === -1 && index > 0) {
             [players[index], players[index - 1]] = [players[index - 1], players[index]];
         } else if (direction === 1 && index < players.length - 1) {
@@ -451,7 +454,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const other = buttons[direction === -1 ? 1 : 0];
             (preferred.style.visibility === 'hidden' ? other : preferred).focus();
         }
-    };
+    }
 
     // --- Event Listeners ---
 
@@ -483,11 +486,17 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!event.repeat) revealRole();
     });
     nextPlayer.addEventListener('click', nextTurn);
+    function concealCard() {
+        if (turnState !== 'revealed') return;
+        clearCard();
+        turnState = 'hidden';
+        prepareCard(false);
+    }
+    window.addEventListener('blur', concealCard);
+    window.addEventListener('pagehide', concealCard);
     document.addEventListener('visibilitychange', () => {
-        if (turnState === 'revealed' && document.hidden) {
-            clearCard();
-            turnState = 'hidden';
-            prepareCard();
+        if (document.hidden) {
+            concealCard();
         } else if (turnState === 'hidden' && !document.hidden && !confirmModal.open) {
             roleCard.focus();
         }

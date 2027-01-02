@@ -1,9 +1,9 @@
 // Keep separately installed copies of the game isolated on shared hosts.
 const SCOPE = self.registration.scope;
 const CACHE_PREFIX = 'kasabin-imposter:' + SCOPE + ':';
-const CACHE_NAME = CACHE_PREFIX + 'v2';
+const CACHE_NAME = CACHE_PREFIX + 'v3';
 const ASSETS = [
-    'index.html', 'style.css', 'audio.js', 'rules.js', 'script.js', 'utils.js',
+    'index.html', 'style.css', 'audio.js', 'rules.js', 'script.js', 'utils.js', 'startup.js',
     'logo.png', 'logo-192.png', 'apple-touch-icon.png', 'icon.svg', 'manifest.json'
 ].map(path => new URL(path, SCOPE).href);
 

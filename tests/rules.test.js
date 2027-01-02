@@ -7,6 +7,8 @@ test('names normalize whitespace and Turkish case, including decomposed letters'
     for (const name of [' ', '\u200b', 'çiğdem', 'ÇİĞDEM', 'ÇI\u0307ĞDEM', 'Çiğ\u200bdem']) {
         assert.ok(playerName(name, ['Çiğdem']).error);
     }
+    assert.ok(playerName('Ada\u202E12', []).error);
+    assert.ok(playerName('Ada\u200B', []).error);
     assert.ok(playerName('ışık', ['Işık']).error);
     assert.ok(playerName('Ada', Array(15).fill('Can')).error);
 });
